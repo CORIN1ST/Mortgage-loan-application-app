@@ -10,3 +10,8 @@ obj/
 node_modules/
 convert-to-pdf/
 Loan-calculation app reports/
+
+# Generated at run time / by the test tooling
+Logs/
+CoverageReport/
+TestResults/
