@@ -116,7 +116,7 @@ try
 {
     var app = builder.Build();
 
-    await app.SeedUsersAsync();
+    await app.SeedAsync();
 
     app.UseSerilogRequestLogging(); // Logs HTTP requests automatically
 
