@@ -13,11 +13,11 @@ using MortgageAPI.Repos.Helper;
 using Serilog;
 using MortgageAPI.Extensions;
 
-var configuration = new ConfigurationBuilder()
-    .AddJsonFile("appsettings.json")
-    .Build();
-
 var builder = WebApplication.CreateBuilder(args);
+
+// appsettings.json, appsettings.{Environment}.json, user secrets and environment
+// variables, so machine specific settings never have to be committed.
+var configuration = builder.Configuration;
 
 // Using Serilog via extension
 builder.Host.AddSerilogLogging(configuration);
@@ -26,6 +26,15 @@ Log.Information("Starting MortgageLoanApp...");
 
 var jwtSettings = configuration.GetSection("JwtSettings");
 var key = Encoding.UTF8.GetBytes(jwtSettings["Key"]);
+
+var connectionString = configuration.GetConnectionString("MortgageConStr");
+if (string.IsNullOrWhiteSpace(connectionString))
+{
+    throw new InvalidOperationException(
+        "No connection string configured. Set ConnectionStrings:MortgageConStr in " +
+        "appsettings.Development.json, via 'dotnet user-secrets set \"ConnectionStrings:MortgageConStr\" \"...\"', " +
+        "or through the ConnectionStrings__MortgageConStr environment variable.");
+}
 
 builder.Services.AddCors(options =>
 {
@@ -44,7 +53,7 @@ builder.Services.AddControllers().AddJsonOptions(options =>
 });
 
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlServer(configuration.GetConnectionString("MortgageConStr")));
+    options.UseSqlServer(connectionString));
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -106,6 +115,8 @@ builder.Services.AddSwaggerGen(setup =>
 try
 {
     var app = builder.Build();
+
+    await app.SeedAsync();
 
     app.UseSerilogRequestLogging(); // Logs HTTP requests automatically
 
