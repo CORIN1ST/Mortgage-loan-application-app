@@ -29,7 +29,7 @@ namespace MortgageAPI.Data
             await SeedInterestRatesAsync(app.Configuration, services, logger);
         }
 
-        private static async Task SeedUsersAsync(IConfiguration configuration, IServiceProvider services, ILogger logger)
+        public static async Task SeedUsersAsync(IConfiguration configuration, IServiceProvider services, ILogger logger)
         {
             var options = configuration
                 .GetSection(SeedUsersOptions.SectionName)
@@ -69,7 +69,7 @@ namespace MortgageAPI.Data
             }
         }
 
-        private static async Task SeedInterestRatesAsync(IConfiguration configuration, IServiceProvider services, ILogger logger)
+        public static async Task SeedInterestRatesAsync(IConfiguration configuration, IServiceProvider services, ILogger logger)
         {
             var options = configuration
                 .GetSection(SeedInterestRatesOptions.SectionName)
