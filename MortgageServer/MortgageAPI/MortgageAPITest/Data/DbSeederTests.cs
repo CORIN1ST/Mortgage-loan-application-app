@@ -14,7 +14,7 @@ namespace MortgageAPITest.Data
     public class DbSeederTests
     {
         private AppDbContext _context = null!;
-        private IServiceProvider _services = null!;
+        private ServiceProvider _services = null!;
         private readonly ILogger _logger = NullLogger.Instance;
 
         [SetUp]
@@ -36,6 +36,7 @@ namespace MortgageAPITest.Data
         [TearDown]
         public void TearDown()
         {
+            _services.Dispose();
             _context.Dispose();
         }
 
